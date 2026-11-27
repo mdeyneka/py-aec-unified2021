@@ -27,7 +27,7 @@ def stft(x, stftshift, fftsize):
     awin = np.sqrt(w*2.0*stftshift/fftsize)
     T = numFrames(len(x), stftshift)
     F = fftsize//2+1
-    stftx = np.zeros([F, T], dtype=np.complex)
+    stftx = np.zeros([F, T], dtype=complex)
     idx1 = 0
     for tau in range(T):
         tx = np.zeros(fftsize)
@@ -57,7 +57,7 @@ def istft(stftx, stftshift):
     lenx = dataLength(T, stftshift, fftsize)
     x = np.zeros(lenx)
     idx1 = 0
-    fx = np.zeros(fftsize, dtype=np.complex)
+    fx = np.zeros(fftsize, dtype=complex)
     for tau in range(T):
         fx[:F] = stftx[:, tau]
         fx[F-1:] = np.conj(stftx[1:, tau][::-1])

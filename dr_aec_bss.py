@@ -25,37 +25,37 @@ def dr_aec_bss(num_mics, num_refs, datain):
     K, T = Xtf[0].shape
     Ytf = []
     for m in range(M):
-        Ytf.append(np.zeros([K, T], dtype=np.complex))
+        Ytf.append(np.zeros([K, T], dtype=complex))
     # space for dr
-    Micbuffer = np.zeros([K, M*(cfg.DR_DELAY+1)], dtype=np.complex)
+    Micbuffer = np.zeros([K, M*(cfg.DR_DELAY+1)], dtype=complex)
     drfsize = M*cfg.DR_FLEN
 
-    BufDR = np.zeros([K, drfsize], dtype=np.complex)
+    BufDR = np.zeros([K, drfsize], dtype=complex)
     Cmd, Cdd, Reverbpath = [], [], []
     for k in range(K):
-        Cmd.append(np.zeros([M, drfsize], dtype=np.complex))
-        Reverbpath.append(np.zeros([M, drfsize], dtype=np.complex))
-        Cdd.append(np.zeros([drfsize, drfsize], dtype=np.complex))
+        Cmd.append(np.zeros([M, drfsize], dtype=complex))
+        Reverbpath.append(np.zeros([M, drfsize], dtype=complex))
+        Cdd.append(np.zeros([drfsize, drfsize], dtype=complex))
     # space for aec
     aecfsize = R*cfg.AEC_FLEN
-    BufAEC = np.zeros([K, aecfsize], dtype=np.complex)
+    BufAEC = np.zeros([K, aecfsize], dtype=complex)
     Cmr, Crr, Echopath = [], [], []
     for k in range(K):
-        Cmr.append(np.zeros([M, aecfsize], dtype=np.complex))
-        Crr.append(np.zeros([aecfsize, aecfsize], dtype=np.complex))
-        Echopath.append(np.zeros([M, aecfsize], dtype=np.complex))
+        Cmr.append(np.zeros([M, aecfsize], dtype=complex))
+        Crr.append(np.zeros([aecfsize, aecfsize], dtype=complex))
+        Echopath.append(np.zeros([M, aecfsize], dtype=complex))
 
     # space for bss
     C1, C2, Demix = [], [], []
     for k in range(K):
         C1.append(cfg.STABLE_EPS*np.eye(M, M))
         C2.append(cfg.STABLE_EPS*np.eye(M, M))
-        Demix.append(np.eye(N, M).astype(np.complex))
+        Demix.append(np.eye(N, M).astype(complex))
     # perform iteration
     for t in range(T):
         # perform dr
         # direct and early reverberation
-        Early = np.zeros([K, M], dtype=np.complex)
+        Early = np.zeros([K, M], dtype=complex)
 
         #
         # shift in new data
@@ -106,7 +106,7 @@ def dr_aec_bss(num_mics, num_refs, datain):
             Reverbpath[k] = np.dot(Cmd[k], np.linalg.inv(
                 Cdd[k]+cfg.DRAEC_DIAGLOAD*np.eye(drfsize, drfsize)))
         # perform aec.
-        Nearend = np.zeros([K, M], dtype=np.complex)
+        Nearend = np.zeros([K, M], dtype=complex)
         # shift in ref data
         # BufAEC=circshift(BufAEC, R, 2);
         BufAEC = np.roll(BufAEC, R, axis=1)
@@ -143,7 +143,7 @@ def dr_aec_bss(num_mics, num_refs, datain):
                 Crr[k] + cfg.DRAEC_DIAGLOAD * np.eye(aecfsize, aecfsize)))
 
         # perform bss
-        Bssout = np.zeros([K, M], dtype=np.complex)
+        Bssout = np.zeros([K, M], dtype=complex)
 
         # calculate nonlinearity
         phi1 = 0

@@ -25,29 +25,29 @@ def draec_bss(num_mics, num_refs, datain):
     K, T = Xtf[0].shape
     Ytf = []
     for m in range(M):
-        Ytf.append(np.zeros([K, T], dtype=np.complex))
+        Ytf.append(np.zeros([K, T], dtype=complex))
     # space for dr and aec
-    Micbuffer = np.zeros([K, M*(cfg.DR_DELAY+1)], dtype=np.complex)
+    Micbuffer = np.zeros([K, M*(cfg.DR_DELAY+1)], dtype=complex)
     draecfsize = R*cfg.AEC_FLEN+M*cfg.DR_FLEN
-    Refmicdelay = np.zeros([K, draecfsize], dtype=np.complex)
+    Refmicdelay = np.zeros([K, draecfsize], dtype=complex)
     # reverb and echo path
     Cxr, Crr, REPath = [], [], []
     for k in range(K):
-        Cxr.append(np.zeros([M, draecfsize], dtype=np.complex))
-        Crr.append(np.zeros([draecfsize, draecfsize], dtype=np.complex))
-        REPath.append(np.zeros([M, draecfsize], dtype=np.complex))
+        Cxr.append(np.zeros([M, draecfsize], dtype=complex))
+        Crr.append(np.zeros([draecfsize, draecfsize], dtype=complex))
+        REPath.append(np.zeros([M, draecfsize], dtype=complex))
 
     # space for bss
     C1, C2, Demix = [], [], []
     for k in range(K):
         C1.append(cfg.STABLE_EPS*np.eye(M, M))
         C2.append(cfg.STABLE_EPS*np.eye(M, M))
-        Demix.append(np.eye(N, M).astype(np.complex))
+        Demix.append(np.eye(N, M).astype(complex))
     # perform iteration
     for t in range(T):
         # perform dr
         # direct and early reverberation
-        Early = np.zeros([K, M], dtype=np.complex)
+        Early = np.zeros([K, M], dtype=complex)
 
         #
         # shift in new data
@@ -99,7 +99,7 @@ def draec_bss(num_mics, num_refs, datain):
                 Crr[k]+cfg.DRAEC_DIAGLOAD*np.eye(draecfsize, draecfsize)))
 
         # perform bss
-        Bssout = np.zeros([K, M], dtype=np.complex)
+        Bssout = np.zeros([K, M], dtype=complex)
 
         # calculate nonlinearity
         phi1 = 0
