@@ -4,7 +4,6 @@ import config as cfg
 from heig2 import heig2
 from stft import istft, stft
 
-
 def dr_aec_bss(num_mics, num_refs, datain):
     """Perform dr, aec and bss
 
@@ -173,24 +172,3 @@ def dr_aec_bss(num_mics, num_refs, datain):
     for n in range(N):
         dataout.append(istft(Ytf[n], cfg.stftshift))
     return dataout
-
-
-if __name__ == "__main__":
-    import soundfile as sf
-    # Nearend signal, equal to nummics.
-    N = 2
-    # sensor numbers.
-    nummics = 2
-    # references signal.
-    numrefs = 1
-    testdata, sr = sf.read("sample.wav")
-    # [M0, M1, R0] stack.
-    testdata = [testdata[:, i] for i in range(nummics + numrefs)]
-    lenx = len(testdata[0])
-    # [N0, N1]
-    output = dr_aec_bss(nummics, numrefs, testdata)
-    # stft clips.
-    for i in range(N):
-        output[i] = output[i][:lenx]
-    sf.write("output_0.wav", output[0], sr)
-    sf.write("output_1.wav", output[1], sr)

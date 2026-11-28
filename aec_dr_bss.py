@@ -1,36 +1,8 @@
 # shmzhang@aslp, 2021-04
-import argparse
 import numpy as np
 import config as cfg
-from pathlib import Path
 from heig2 import heig2
 from stft import istft, stft
-
-def parse_args():
-    parser = argparse.ArgumentParser(
-        description="Perform Acoustic Echo Cancellation, Dereverberation and Blind Source Separation together."
-    )
-    parser.add_argument(
-        "--microphone",
-        type=Path,
-        action="append",
-        required=True,
-        help="Microphone recording (can be specified multiple times)",
-    )
-    parser.add_argument(
-        "--reference",
-        type=Path,
-        action="append",
-        required=True,
-        help="Reference signal (can be specified multiple times)",
-    )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=Path.cwd(),
-        help="Output results directory (default: current directory)",
-    )
-    return parser.parse_args()
 
 def aec_dr_bss(num_mics, num_refs, datain):
     """Perform aec, dr, and bss
@@ -201,38 +173,3 @@ def aec_dr_bss(num_mics, num_refs, datain):
     for n in range(N):
         dataout.append(istft(Ytf[n], cfg.stftshift))
     return dataout
-
-
-if __name__ == "__main__":
-    args = parse_args()
-    num_mics = len(args.microphone)
-    num_refs = len(args.reference)
-    import soundfile as sf
-    for mic_file in args.microphone:
-        if not mic_file.is_file():
-            raise FileNotFoundError(f"Microphone file not found: {mic_file}")
-    for ref_file in args.reference:
-        if not ref_file.is_file():
-            raise FileNotFoundError(f"Reference file not found: {ref_file}")
-    audio_data: np.ndarray | None = None
-    sample_rate: int | None = None
-    audio_files = [*args.microphone, *args.reference]
-    for i, audio_file in enumerate([*args.microphone, *args.reference]):
-        data, sr = sf.read(audio_file)
-        if sample_rate is None:
-            sample_rate = sr
-        elif sample_rate != sr:
-            raise ValueError(f"Sample rate mismatch: {audio_file} has {sr}, expected {sample_rate}")
-        if audio_data is None:
-            audio_data = np.empty((len(data), len([*args.microphone, *args.reference])), dtype=data.dtype)
-        audio_data[:, i] = data
-
-    audio_data = [audio_data[:, i] for i in range(num_mics + num_refs)]
-    data_length = len(audio_data[0])
-    # [N0, N1]
-    output = aec_dr_bss(num_mics, num_refs, audio_data)
-    # stft clips.
-    for i in range(num_mics):
-        output[i] = output[i][:data_length]
-    sf.write(args.output/Path("output_0.wav"), output[0], sample_rate)
-    sf.write(args.output/Path("output_1.wav"), output[1], sample_rate)
