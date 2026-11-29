@@ -4,13 +4,13 @@ import config as cfg
 from heig2 import heig2
 from stft import istft, stft
 
-def dr_aec_bss(num_mics, num_refs, datain):
+def dr_aec_bss(num_mics: int, num_refs: int, input_data: np.ndarray):
     """Perform dr, aec and bss
 
     Args:
         num_mics (int): no. of mic channels
         num_refs (int): no. of reference channels
-        datain (np.ndarray): input data
+        input_data (np.ndarray): input data
 
     Returns:
         dataout: output data
@@ -20,7 +20,7 @@ def dr_aec_bss(num_mics, num_refs, datain):
     N = M
     Xtf = []
     for m in range(M + R):
-        Xtf.append(stft(datain[m], cfg.stftshift, cfg.fftsize))
+        Xtf.append(stft(input_data[m], cfg.stftshift, cfg.fftsize))
     K, T = Xtf[0].shape
     Ytf = []
     for m in range(M):
